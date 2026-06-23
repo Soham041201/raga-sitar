@@ -45,7 +45,9 @@ final class PitchDetector {
             DispatchQueue.main.async { [weak self] in self?.onSilence?() }
             return
         }
-        let count = min(available, 2048)
+        // A longer window gives enough periods for a stable low-Sa (Laraj ~69 Hz) estimate
+        // — 2048 samples at 48 k is only ~3 periods. Cap at the tap's 4096.
+        let count = min(available, 4096)
         let start = available - count
         let src = channels[0]
         var samples = [Float](repeating: 0, count: count)
@@ -104,7 +106,10 @@ final class PitchDetector {
             }
             i += 1
         }
-        guard !maxima.isEmpty, globalMax >= 0.5 else { return nil }
+        // A decaying sitar pluck's fundamental NSDF peak falls below 0.5 within ~1 s while
+        // overtone peaks survive; a lower gate keeps tracking the note instead of dropping to
+        // silence (and the key-maximum picking below still biases toward the true fundamental).
+        guard !maxima.isEmpty, globalMax >= 0.4 else { return nil }
 
         // First maximum above 80% of the strongest peak = the fundamental period.
         let threshold = 0.8 * globalMax

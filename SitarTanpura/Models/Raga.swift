@@ -11,17 +11,19 @@ struct Raga: Identifiable, Hashable {
     let kind: Kind
     let thaat: String?
     let note: String?       // optional performance note shown in UI
+    let prahar: Prahar?     // the time of day (samay) this raga belongs to, if time-bound
 
     enum Kind: String { case thaat, raga }
 
     var id: String { "\(kind.rawValue):\(name)" }
 
-    init(name: String, degrees: [Int], kind: Kind, thaat: String? = nil, note: String? = nil) {
+    init(name: String, degrees: [Int], kind: Kind, thaat: String? = nil, note: String? = nil, prahar: Prahar? = nil) {
         self.name = name
         self.degrees = Array(Set(degrees.map { ((($0 % 12) + 12) % 12) })).sorted()
         self.kind = kind
         self.thaat = thaat
         self.note = note
+        self.prahar = prahar
     }
 
     func contains(_ pitchClass: Int) -> Bool {
@@ -79,27 +81,39 @@ enum RagaCatalog {
     // MARK: Ragas — verified pitch sets for launch.
     static let ragas: [Raga] = [
         Raga(name: "Yaman",      degrees: [0,2,4,6,7,9,11], kind: .raga, thaat: "Kalyan",
-             note: "Tivra Ma; evening raga. Pa drone."),
+             note: "Tivra Ma; evening raga. Pa drone.", prahar: .sayahna),
         Raga(name: "Bhairav",    degrees: [0,1,4,5,7,8,11], kind: .raga, thaat: "Bhairav",
-             note: "Komal re & komal dha (andolan); dawn raga."),
+             note: "Komal re & komal dha (andolan); dawn raga.", prahar: .pratah),
         Raga(name: "Bhairavi",   degrees: [0,1,3,5,7,8,10], kind: .raga, thaat: "Bhairavi",
-             note: "All komal; concluding raga. (Strict thaat set shown.)"),
+             note: "All komal; concluding raga. (Strict thaat set shown.)", prahar: .pratah),
         Raga(name: "Bhimpalasi", degrees: [0,2,3,5,7,9,10], kind: .raga, thaat: "Kafi",
-             note: "Komal ga & ni; Re/Pa omitted in ascent."),
+             note: "Komal ga & ni; Re/Pa omitted in ascent.", prahar: .aparahna),
         Raga(name: "Bageshri",   degrees: [0,2,3,5,7,9,10], kind: .raga, thaat: "Kafi",
-             note: "Same pitch set as Bhimpalasi; differs by phrasing. Pa is weak — Ma drone is common."),
+             note: "Same pitch set as Bhimpalasi; differs by phrasing. Pa is weak — Ma drone is common.", prahar: .pradosh),
         Raga(name: "Desh",       degrees: [0,2,4,5,7,9,10,11], kind: .raga, thaat: "Khamaj",
-             note: "Shuddh Ni in ascent, komal Ni in descent (both shown)."),
+             note: "Shuddh Ni in ascent, komal Ni in descent (both shown).", prahar: .pradosh),
         Raga(name: "Malkauns",   degrees: [0,3,5,8,10], kind: .raga, thaat: "Bhairavi",
-             note: "Audav; no Re or Pa. Ma drone (no Pa)."),
+             note: "Audav; no Re or Pa. Ma drone (no Pa).", prahar: .nishita),
         Raga(name: "Bhupali",    degrees: [0,2,4,7,9], kind: .raga, thaat: "Kalyan",
-             note: "Audav; Sa Re Ga Pa Dha. Ma & Ni omitted.")
+             note: "Audav; Sa Re Ga Pa Dha. Ma & Ni omitted.", prahar: .sayahna)
     ]
 
     static let all: [Raga] = thaats + ragas
 
     static func raga(named name: String) -> Raga? {
         all.first { $0.name == name }
+    }
+
+    /// Ragas whose traditional samay is this prahar — the ragas to practise right now.
+    static func ragas(for prahar: Prahar) -> [Raga] {
+        ragas.filter { $0.prahar == prahar }
+    }
+
+    /// The closest raga to suggest for a prahar: an exact samay match if we ship one,
+    /// otherwise the prahar's first signature raga if it's in the catalogue.
+    static func suggestion(for prahar: Prahar) -> Raga? {
+        if let exact = ragas(for: prahar).first { return exact }
+        return prahar.ragas.compactMap { raga(named: $0) }.first
     }
 
     /// Default selection on first launch.

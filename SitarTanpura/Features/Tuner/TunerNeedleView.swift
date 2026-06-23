@@ -75,9 +75,14 @@ struct TunerNeedleView: View {
 
     private var readout: some View {
         VStack(spacing: 2) {
+            // Which string is being tuned (auto-detected or selected) — removes swara ambiguity.
+            Text(reading.hasSignal && !reading.roleLabel.isEmpty ? reading.roleLabel : " ")
+                .font(AppFont.eyebrow).foregroundColor(Theme.accent)
+                .opacity(reading.roleLabel.isEmpty ? 0 : 1)
             Text(reading.hasSignal ? reading.swaraLabel : "—")
-                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .font(.system(size: 44, weight: .bold, design: .serif))
                 .foregroundColor(tintColor)
+                .contentTransition(.numericText())
             HStack(spacing: 10) {
                 Text(reading.hasSignal ? reading.noteName : "play a string")
                     .font(.subheadline).foregroundColor(Theme.textSecondary)
@@ -93,6 +98,9 @@ struct TunerNeedleView: View {
     private var centsString: String {
         let v = Int(reading.cents.rounded())
         if v == 0 { return "in tune" }
+        // Beyond the dial range, nudge the player to keep going.
+        if v > 50 { return "▲ +\(v)\u{00A2} — too sharp" }
+        if v < -50 { return "▼ \(v)\u{00A2} — too flat" }
         return v > 0 ? "+\(v)\u{00A2}" : "\(v)\u{00A2}"
     }
 

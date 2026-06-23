@@ -4,20 +4,22 @@ struct TanpuraView: View {
     @EnvironmentObject private var tanpura: TanpuraEngine
     @EnvironmentObject private var host: AudioEngineHost
     @EnvironmentObject private var music: MusicState
+    @EnvironmentObject private var prahar: PraharClock
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.m) {
                 hero.reveal(0)
-                modeCard.reveal(1)
+                PraharRagaCard(prahar: prahar.current).reveal(1)
+                modeCard.reveal(2)
                 if tanpura.mode == .acoustic {
-                    acousticCard.reveal(2)
+                    acousticCard.reveal(3)
                 } else {
-                    droneCard.reveal(2)
-                    voicesCard.reveal(3)
-                    toneCard.reveal(4)
+                    droneCard.reveal(3)
+                    voicesCard.reveal(4)
+                    toneCard.reveal(5)
                 }
-                volumeCard.reveal(5)
+                volumeCard.reveal(6)
             }
             .padding(Spacing.screen)
         }
