@@ -107,62 +107,62 @@ enum Prahar: Int, CaseIterable, Identifiable, Equatable {
 
     var palette: PraharPalette {
         switch self {
-        case .pratah:    // dawn — Bhairav. Indigo night lifting into rose-gold at the horizon.
+        case .pratah:    // dawn — Bhairav. Violet night torn open by a saturated coral-gold sunrise.
             return PraharPalette(
-                bgTop: rgb(0.10, 0.09, 0.18), bgBottom: rgb(0.22, 0.11, 0.16),
-                glow: rgb(0.96, 0.72, 0.56), glowAt: .bottom,
-                accent: rgb(0.93, 0.67, 0.46), accentSoft: rgb(0.97, 0.80, 0.64), accentDeep: rgb(0.80, 0.47, 0.34),
-                onAccent: rgb(0.17, 0.10, 0.10),
-                textPrimary: rgb(0.97, 0.93, 0.89), textSecondary: rgb(0.80, 0.73, 0.72))
-        case .purvahna:  // late morning — Todi. Cool teal with a warm climbing sun.
+                bgTop: rgb(0.13, 0.07, 0.27), bgBottom: rgb(0.34, 0.10, 0.24),
+                glow: rgb(1.00, 0.60, 0.42), glowAt: .bottom,
+                accent: rgb(1.00, 0.66, 0.42), accentSoft: rgb(1.00, 0.81, 0.62), accentDeep: rgb(0.90, 0.41, 0.34),
+                onAccent: rgb(0.22, 0.07, 0.11),
+                textPrimary: rgb(0.99, 0.94, 0.91), textSecondary: rgb(0.87, 0.74, 0.80))
+        case .purvahna:  // late morning — Todi. Saturated teal sky, a bright marigold sun climbing.
             return PraharPalette(
-                bgTop: rgb(0.06, 0.12, 0.15), bgBottom: rgb(0.10, 0.17, 0.17),
-                glow: rgb(0.99, 0.82, 0.48), glowAt: .topTrailing,
-                accent: rgb(0.96, 0.74, 0.32), accentSoft: rgb(0.99, 0.86, 0.58), accentDeep: rgb(0.82, 0.57, 0.22),
-                onAccent: rgb(0.12, 0.12, 0.08),
-                textPrimary: rgb(0.96, 0.95, 0.90), textSecondary: rgb(0.74, 0.78, 0.76))
-        case .madhyahna: // midday — Sarang. Deep cerulean sky, a high white-gold sun.
+                bgTop: rgb(0.03, 0.16, 0.21), bgBottom: rgb(0.05, 0.25, 0.24),
+                glow: rgb(1.00, 0.80, 0.34), glowAt: .topTrailing,
+                accent: rgb(1.00, 0.76, 0.28), accentSoft: rgb(1.00, 0.88, 0.55), accentDeep: rgb(0.90, 0.56, 0.16),
+                onAccent: rgb(0.08, 0.14, 0.05),
+                textPrimary: rgb(0.98, 0.98, 0.92), textSecondary: rgb(0.68, 0.86, 0.83))
+        case .madhyahna: // midday — Sarang. Vivid azure-cerulean, a brilliant white-gold sun overhead.
             return PraharPalette(
-                bgTop: rgb(0.06, 0.13, 0.23), bgBottom: rgb(0.09, 0.19, 0.27),
-                glow: rgb(1.00, 0.93, 0.68), glowAt: .top,
-                accent: rgb(0.98, 0.81, 0.41), accentSoft: rgb(1.00, 0.91, 0.64), accentDeep: rgb(0.86, 0.63, 0.26),
-                onAccent: rgb(0.10, 0.13, 0.17),
-                textPrimary: rgb(0.97, 0.96, 0.93), textSecondary: rgb(0.74, 0.82, 0.87))
-        case .aparahna:  // afternoon — Bhimpalasi. Warm umber, low honeyed light.
+                bgTop: rgb(0.04, 0.20, 0.40), bgBottom: rgb(0.07, 0.30, 0.50),
+                glow: rgb(1.00, 0.96, 0.76), glowAt: .top,
+                accent: rgb(1.00, 0.83, 0.40), accentSoft: rgb(1.00, 0.93, 0.68), accentDeep: rgb(0.96, 0.68, 0.26),
+                onAccent: rgb(0.04, 0.17, 0.30),
+                textPrimary: rgb(1.00, 1.00, 0.97), textSecondary: rgb(0.74, 0.90, 0.99))
+        case .aparahna:  // afternoon — Bhimpalasi. Rich burnt-sienna heat, low honeyed light.
             return PraharPalette(
-                bgTop: rgb(0.15, 0.10, 0.10), bgBottom: rgb(0.22, 0.14, 0.09),
-                glow: rgb(0.96, 0.74, 0.44), glowAt: .trailing,
-                accent: rgb(0.91, 0.63, 0.33), accentSoft: rgb(0.97, 0.77, 0.51), accentDeep: rgb(0.73, 0.43, 0.23),
-                onAccent: rgb(0.17, 0.10, 0.07),
-                textPrimary: rgb(0.97, 0.92, 0.86), textSecondary: rgb(0.82, 0.73, 0.67))
-        case .sayahna:   // dusk — Yaman. Purple-maroon sky over a burning saffron horizon.
+                bgTop: rgb(0.23, 0.10, 0.10), bgBottom: rgb(0.37, 0.16, 0.07),
+                glow: rgb(1.00, 0.72, 0.36), glowAt: .trailing,
+                accent: rgb(1.00, 0.65, 0.28), accentSoft: rgb(1.00, 0.79, 0.50), accentDeep: rgb(0.84, 0.42, 0.18),
+                onAccent: rgb(0.22, 0.10, 0.05),
+                textPrimary: rgb(1.00, 0.93, 0.85), textSecondary: rgb(0.90, 0.75, 0.65))
+        case .sayahna:   // dusk — Yaman. Magenta-purple sky burning into vivid saffron — the cinematic hour.
             return PraharPalette(
-                bgTop: rgb(0.16, 0.08, 0.19), bgBottom: rgb(0.27, 0.09, 0.14),
-                glow: rgb(0.99, 0.56, 0.33), glowAt: .bottom,
-                accent: rgb(0.97, 0.57, 0.31), accentSoft: rgb(0.99, 0.71, 0.49), accentDeep: rgb(0.81, 0.37, 0.25),
-                onAccent: rgb(0.18, 0.07, 0.10),
-                textPrimary: rgb(0.98, 0.92, 0.88), textSecondary: rgb(0.84, 0.71, 0.75))
-        case .pradosh:   // early night — Bageshri. Indigo, a cool moon overhead.
+                bgTop: rgb(0.22, 0.06, 0.32), bgBottom: rgb(0.46, 0.08, 0.20),
+                glow: rgb(1.00, 0.50, 0.22), glowAt: .bottom,
+                accent: rgb(1.00, 0.55, 0.24), accentSoft: rgb(1.00, 0.70, 0.45), accentDeep: rgb(0.92, 0.31, 0.22),
+                onAccent: rgb(0.24, 0.05, 0.11),
+                textPrimary: rgb(1.00, 0.94, 0.89), textSecondary: rgb(0.94, 0.72, 0.82))
+        case .pradosh:   // early night — Bageshri. Royal indigo, a cool luminous moon.
             return PraharPalette(
-                bgTop: rgb(0.05, 0.06, 0.15), bgBottom: rgb(0.09, 0.08, 0.19),
-                glow: rgb(0.86, 0.86, 0.72), glowAt: .top,
-                accent: rgb(0.86, 0.79, 0.56), accentSoft: rgb(0.93, 0.89, 0.71), accentDeep: rgb(0.63, 0.56, 0.41),
-                onAccent: rgb(0.08, 0.08, 0.13),
-                textPrimary: rgb(0.94, 0.94, 0.91), textSecondary: rgb(0.68, 0.70, 0.80))
-        case .nishita:   // midnight — Malkauns. Near-black blue, a deep violet bloom.
+                bgTop: rgb(0.03, 0.05, 0.24), bgBottom: rgb(0.06, 0.10, 0.34),
+                glow: rgb(0.74, 0.84, 1.00), glowAt: .top,
+                accent: rgb(0.95, 0.84, 0.58), accentSoft: rgb(1.00, 0.93, 0.74), accentDeep: rgb(0.70, 0.60, 0.40),
+                onAccent: rgb(0.05, 0.07, 0.20),
+                textPrimary: rgb(0.96, 0.97, 1.00), textSecondary: rgb(0.70, 0.77, 0.96))
+        case .nishita:   // midnight — Malkauns. Near-black, a deep amethyst bloom from the dark.
             return PraharPalette(
-                bgTop: rgb(0.03, 0.04, 0.10), bgBottom: rgb(0.07, 0.05, 0.14),
-                glow: rgb(0.47, 0.37, 0.64), glowAt: .center,
-                accent: rgb(0.81, 0.67, 0.43), accentSoft: rgb(0.89, 0.79, 0.59), accentDeep: rgb(0.56, 0.43, 0.31),
-                onAccent: rgb(0.06, 0.05, 0.11),
-                textPrimary: rgb(0.91, 0.91, 0.93), textSecondary: rgb(0.62, 0.62, 0.74))
-        case .usha:      // pre-dawn — Lalit. Charcoal-violet, a pale cool first light.
+                bgTop: rgb(0.04, 0.03, 0.13), bgBottom: rgb(0.10, 0.05, 0.23),
+                glow: rgb(0.58, 0.36, 0.92), glowAt: .center,
+                accent: rgb(0.92, 0.74, 0.46), accentSoft: rgb(0.98, 0.86, 0.62), accentDeep: rgb(0.64, 0.48, 0.32),
+                onAccent: rgb(0.07, 0.04, 0.16),
+                textPrimary: rgb(0.95, 0.93, 1.00), textSecondary: rgb(0.70, 0.64, 0.88))
+        case .usha:      // pre-dawn — Lalit. Slate-violet, a pale luminous periwinkle first light.
             return PraharPalette(
-                bgTop: rgb(0.09, 0.09, 0.16), bgBottom: rgb(0.14, 0.12, 0.21),
-                glow: rgb(0.74, 0.72, 0.93), glowAt: .topLeading,
-                accent: rgb(0.87, 0.71, 0.63), accentSoft: rgb(0.93, 0.81, 0.75), accentDeep: rgb(0.63, 0.49, 0.51),
-                onAccent: rgb(0.12, 0.10, 0.14),
-                textPrimary: rgb(0.95, 0.93, 0.96), textSecondary: rgb(0.72, 0.69, 0.79))
+                bgTop: rgb(0.10, 0.10, 0.23), bgBottom: rgb(0.18, 0.15, 0.33),
+                glow: rgb(0.72, 0.74, 1.00), glowAt: .topLeading,
+                accent: rgb(0.98, 0.74, 0.66), accentSoft: rgb(1.00, 0.85, 0.78), accentDeep: rgb(0.72, 0.50, 0.56),
+                onAccent: rgb(0.16, 0.10, 0.18),
+                textPrimary: rgb(0.97, 0.95, 1.00), textSecondary: rgb(0.78, 0.74, 0.92))
         }
     }
 

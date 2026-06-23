@@ -71,11 +71,20 @@ struct PraharBackground: View {
     var palette: PraharPalette = Theme.palette
     var body: some View {
         ZStack {
+            // base sky
             LinearGradient(colors: [palette.bgTop, palette.bgBottom],
                            startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [palette.glow.opacity(0.42), palette.glow.opacity(0.0)],
-                           center: palette.glowAt, startRadius: 0, endRadius: 520)
+            // the diya / sun — a bold saturated bloom
+            RadialGradient(colors: [palette.glow.opacity(0.62), palette.glow.opacity(0.10), palette.glow.opacity(0.0)],
+                           center: palette.glowAt, startRadius: 0, endRadius: 360)
                 .blendMode(.screen)
+            // a wide soft halo carrying the colour further across the frame
+            RadialGradient(colors: [palette.glow.opacity(0.16), palette.glow.opacity(0.0)],
+                           center: palette.glowAt, startRadius: 0, endRadius: 760)
+                .blendMode(.screen)
+            // gentle vignette for depth + card legibility
+            RadialGradient(colors: [Color.clear, Color.black.opacity(0.32)],
+                           center: .center, startRadius: 240, endRadius: 720)
         }
         .ignoresSafeArea()
     }
