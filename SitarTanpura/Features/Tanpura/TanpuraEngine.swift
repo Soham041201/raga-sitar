@@ -67,8 +67,14 @@ final class TanpuraEngine: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] raga in
                 guard let self, self.autoDrone else { return }
-                self.config.droneNote = raga.suggestedDrone
-                self.acousticDrone = (raga.suggestedDrone == .ma) ? .saMa : .saPa
+                // The raga's own tanpura character — drone, 5-string companion, jiva.
+                let p = raga.profile
+                var c = self.config
+                c.droneNote = p.drone
+                c.secondaryDrone = p.secondary
+                self.config = c                 // single publish → one synth restart
+                self.brightness = p.jiva
+                self.acousticDrone = p.acoustic
             }
             .store(in: &cancellables)
 

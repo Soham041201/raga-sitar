@@ -56,6 +56,14 @@ struct TanpuraView: View {
                      ? "A real recorded tanpura, pitched to your Sa."
                      : "In-app synthesis — change drone note, jiva and strings.")
                     .font(AppFont.caption).foregroundColor(Theme.textSecondary)
+                if tanpura.autoDrone {
+                    HStack(spacing: 6) {
+                        Image(systemName: "wand.and.stars").font(.caption2)
+                        Text("\(music.selectedRaga.name): \(music.selectedRaga.profile.blurb)")
+                    }
+                    .font(AppFont.caption2).foregroundColor(Theme.accent)
+                    .padding(.top, 2)
+                }
             }
         }
     }
