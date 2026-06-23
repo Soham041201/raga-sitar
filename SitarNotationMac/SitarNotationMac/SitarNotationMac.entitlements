@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	App Sandbox is OFF for this local-network utility so Multipeer Connectivity (Bonjour
+	advertise/browse + peer-to-peer Wi-Fi/Bluetooth) works without extra multicast plumbing.
+	If you later need the sandbox (e.g. to ship on the Mac App Store), set
+	com.apple.security.app-sandbox = true and add:
+	    com.apple.security.network.client = true
+	    com.apple.security.network.server = true
+	and request the multicast entitlement from Apple.
+	-->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+</dict>
+</plist>

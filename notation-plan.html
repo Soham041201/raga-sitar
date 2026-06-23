@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notation · Feature Plan — SitarTanpura</title>
+<style>
+  :root{
+    --bg:#f7f6f3; --surface:#ffffff; --muted:#f0efea; --sep:rgba(0,0,0,.07);
+    --text:#1f2421; --text2:#6e7470;
+    --accent:#7c9885; --accent-soft:#a8bfb0; --accent-deep:#5e7a68; --on-accent:#fff;
+    --intune:#6fb58a; --flat:#7fa8c9; --sharp:#d89a86; --string:#c9c3b4;
+    --radius:22px;
+    --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--font);color:var(--text);background:var(--bg);
+    line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  /* faint swarmandal strings drifting down the page — a nod to the app */
+  .strings{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(90deg,transparent 0 46px,var(--string) 46px 47px);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);
+            mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);}
+  .wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:0 22px 120px}
+
+  /* ---- hero ---- */
+  header.hero{text-align:center;padding:88px 0 40px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:3px;color:var(--accent-deep);text-transform:uppercase}
+  h1{font-size:clamp(40px,8vw,68px);margin:.18em 0 .1em;font-weight:700;letter-spacing:-.02em}
+  .sub{color:var(--text2);font-size:18px;max-width:560px;margin:0 auto}
+  .saptak{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .saptak .glyph{font-size:26px;color:var(--accent-deep);cursor:pointer;
+    width:46px;height:46px;border-radius:14px;background:var(--surface);
+    box-shadow:0 6px 18px rgba(0,0,0,.05);transition:transform .25s,background .2s,color .2s}
+  .saptak .glyph:hover{transform:translateY(-3px)}
+  .saptak .glyph.ring{background:var(--accent);color:var(--on-accent)}
+
+  /* ---- cards & sections ---- */
+  section{margin:34px 0}
+  .card{background:var(--surface);border-radius:var(--radius);padding:30px 32px;
+    box-shadow:0 14px 40px rgba(0,0,0,.05);margin:20px 0}
+  h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent-deep);
+    margin:46px 0 6px;display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:22px;height:22px;border-radius:7px;background:var(--accent-soft);
+    display:inline-block;flex:none;
+    -webkit-mask:center/70% no-repeat;mask:center/70% no-repeat}
+  h3{font-size:21px;margin:.2em 0 .4em}
+  p{margin:.5em 0}
+  .lead{font-size:17px}
+  a{color:var(--accent-deep)}
+  .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    padding:3px 10px;border-radius:999px;background:var(--muted);color:var(--text2);margin-left:6px;vertical-align:middle}
+  .pill.v1{background:var(--accent);color:#fff}
+  .pill.v2{background:var(--muted);color:var(--accent-deep)}
+  .pill.risk{background:#f4e3dc;color:#9a5a44}
+
+  /* ---- bhatkhande glyph ---- */
+  .glyph{position:relative;display:inline-flex;align-items:center;justify-content:center;
+    min-width:1.05em;font-weight:600;line-height:1;padding:1px 1px}
+  .glyph .dot{position:absolute;width:.16em;height:.16em;border-radius:50%;background:currentColor}
+  .glyph .dot.above{top:-.34em}.glyph .dot.above.push{top:-.62em}
+  .glyph .dot.below{bottom:-.34em}.glyph .dot.below.push{bottom:-.56em}
+  .glyph .dot.c{left:50%;transform:translateX(-50%)}
+  .glyph .dot.l{left:34%;transform:translateX(-50%)}.glyph .dot.r{left:66%;transform:translateX(-50%)}
+  .glyph .m-komal{position:absolute;left:8%;right:8%;bottom:-.04em;height:2px;border-radius:2px;background:currentColor}
+  .glyph .m-tivra{position:absolute;top:-.36em;left:50%;transform:translateX(-50%);width:2px;height:.34em;border-radius:2px;background:currentColor}
+
+  /* ---- interactive palette ---- */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .seg{display:inline-flex;background:var(--muted);border-radius:14px;padding:4px}
+  .seg button{border:0;background:transparent;font:inherit;font-weight:600;color:var(--text2);
+    padding:7px 16px;border-radius:11px;cursor:pointer;transition:.2s}
+  .seg button.on{background:var(--surface);color:var(--accent-deep);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .palette{display:flex;gap:10px;flex-wrap:wrap}
+  .key{position:relative;border:0;cursor:pointer;font:inherit;font-size:24px;
+    width:58px;height:64px;border-radius:16px;background:var(--muted);color:var(--text);
+    display:flex;align-items:center;justify-content:center;transition:transform .12s,background .2s,color .2s,box-shadow .2s}
+  .key small{position:absolute;bottom:5px;font-size:9px;letter-spacing:.5px;color:var(--text2)}
+  .key.sa{background:#eef2ee;box-shadow:inset 0 0 0 1.5px var(--accent-soft)}
+  .key:active,.key.lit{transform:translateY(2px) scale(.97);background:var(--accent);color:#fff}
+  .key.lit small,.key:active small{color:rgba(255,255,255,.8)}
+  .hint{font-size:13px;color:var(--text2);margin-top:12px}
+
+  /* ---- taal grid ---- */
+  .taal{display:flex;flex-direction:column;gap:0;overflow-x:auto;padding-bottom:6px}
+  .taal-row{display:flex;align-items:stretch}
+  .cell{flex:1 0 56px;min-width:56px;text-align:center;border-right:1px solid var(--sep)}
+  .cell.vibhag{border-right:2px solid var(--accent-soft)}
+  .cell.last{border-right:0}
+  .marker{font-size:12px;font-weight:700;color:var(--accent-deep);height:22px;display:flex;align-items:center;justify-content:center}
+  .marker.khali{color:var(--sharp)}
+  .beat{height:62px;display:flex;align-items:center;justify-content:center;font-size:23px;position:relative;
+    border-radius:12px;margin:3px;transition:background .15s,color .15s,transform .15s}
+  .beat.on{background:var(--accent);color:#fff;transform:scale(1.06)}
+  .beat .dash{color:var(--text2);font-size:20px}
+  .beat.on .dash{color:rgba(255,255,255,.85)}
+  .grp{display:inline-flex;gap:3px;position:relative;padding-bottom:7px}
+  .grp::after{content:"";position:absolute;left:6%;right:6%;bottom:0;height:7px;
+    border:2px solid currentColor;border-top:0;border-radius:0 0 9px 9px;opacity:.55}
+  .lyric{font-size:11px;color:var(--text2);height:18px;display:flex;align-items:center;justify-content:center}
+
+  /* ---- play button ---- */
+  .play{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:600;
+    background:var(--accent);color:#fff;padding:12px 22px;border-radius:16px;box-shadow:0 10px 26px rgba(124,152,133,.35);
+    transition:transform .15s,box-shadow .2s}
+  .play:hover{transform:translateY(-2px)}
+  .play.playing{background:var(--accent-deep)}
+  .play .ico{width:0;height:0;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .play.playing .ico{width:11px;height:11px;border:0;background:#fff;border-radius:2px}
+
+  /* ---- reference tables / marks ---- */
+  .marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px}
+  .mark{background:var(--muted);border-radius:16px;padding:16px;text-align:center}
+  .mark .demo{font-size:34px;height:54px;display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer}
+  .mark .name{font-weight:600;font-size:14px}
+  .mark .desc{font-size:12px;color:var(--text2)}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--sep);vertical-align:top}
+  th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);font-weight:700}
+  td .glyph{font-size:18px}
+  .theka{font-family:var(--mono);font-size:12px;color:var(--text2)}
+
+  /* ---- code ---- */
+  pre{background:#20251f;color:#e6e9e3;border-radius:16px;padding:20px 22px;overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.55}
+  pre .k{color:#a8bfb0}.pre .t{color:#d89a86}pre .c{color:#7e8a7e;font-style:italic}pre .s{color:#cdb892}
+
+  /* ---- columns / lists ---- */
+  ul.clean{list-style:none;padding:0;margin:.4em 0}
+  ul.clean li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid var(--sep)}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--accent-soft)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.two{grid-template-columns:1fr}}
+  .q{counter-reset:none}
+  .q li{padding:14px 0 14px 40px}
+  .q li::before{content:counter(qn);counter-increment:qn;left:0;top:12px;width:24px;height:24px;border-radius:8px;
+    background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  ol.q{counter-reset:qn;list-style:none;padding:0}
+  .recommend{color:var(--accent-deep);font-weight:600}
+  footer{text-align:center;color:var(--text2);font-size:13px;margin-top:60px}
+  .audio-note{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:5;
+    background:var(--accent-deep);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer;transition:opacity .4s}
+  .audio-note.hide{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="strings"></div>
+<div class="audio-note" id="audioNote">♪ tap any swara to hear it</div>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">SitarTanpura · Feature Plan</div>
+    <h1>Notation</h1>
+    <p class="sub">Tap in-raga swaras to hear them and write a composition in <b>Bhatkhande</b> sargam notation — octave dots, komal &amp; tivra marks, taal grids, sam &amp; khali.</p>
+    <div class="saptak" id="saptak"></div>
+  </header>
+
+  <section class="card">
+    <h3>The idea</h3>
+    <p class="lead">A new tab where every tap on an in-raga swara <b>sounds the note</b> (via the same audio host as the rest of the app) and <b>appends it to a composition</b> laid out on a taal grid — rendered in true Bhatkhande script. It reuses the Swarmandal's in-raga note-building and the Alankar's playback + highlight loop; the only genuinely new craft is rendering the notation marks correctly.</p>
+    <p>The decisive technical call from the research: <b>don't stack combining diacritics in text.</b> Komal underline + mandra dot (two below) or tivra line + taar dot (two above) render unreliably across fonts. Instead draw each mark as a positioned shape around a plain letter — exactly the glyphs you see live throughout this page.</p>
+  </section>
+
+  <h2>Play it · in-raga palette</h2>
+  <section class="card">
+    <div class="controls">
+      <div class="seg" id="ragaSeg"></div>
+      <div class="seg" id="octSeg"></div>
+      <button class="play" id="scalePlay"><span class="ico"></span> Aroha–Avaroha</button>
+    </div>
+    <div class="palette" id="palette"></div>
+    <p class="hint">Only the selected raga's swaras appear — every tap stays in the raga (same rule as the Swarmandal). Frequencies use just intonation, like the app (Sa = C♯₃ = 138.59 Hz).</p>
+  </section>
+
+  <h2>Write it · taal grid</h2>
+  <section class="card">
+    <div class="controls">
+      <button class="play" id="bandishPlay"><span class="ico"></span> Play bandish</button>
+      <span class="hint" style="margin:0">Teentaal · 16 matra · 4+4+4+4 — a Yaman sthāyī line</span>
+    </div>
+    <div class="taal" id="taalGrid"></div>
+    <p class="hint">Markers above each vibhāg: <b>X</b> sam · <b>2,3</b> tāli · <b style="color:var(--sharp)">0</b> khāli. The dash <b>–</b> is a hold/rest; a curved tie under a cell groups several swaras into one matra; dots above/below a letter raise/lower its octave.</p>
+  </section>
+
+  <h2>Notation marks · cheat-sheet</h2>
+  <section class="card">
+    <div class="marks" id="marksGrid"></div>
+    <p class="hint">Each mark is drawn (a bar, a line, a dot) — not a font diacritic — so stacked combinations stay legible at any size. Tap a glyph to hear it.</p>
+  </section>
+
+  <h2>Taal catalogue · v1</h2>
+  <section class="card">
+    <table id="taalTable">
+      <thead><tr><th>Taal</th><th>Matra</th><th>Vibhāg</th><th>Markers</th><th>Theka</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="hint">Sam at matra 1 unless noted. Ektaal has two khālis (3 &amp; 7); Rupak opens on khāli. One vibhāg-driven grid renders them all.</p>
+  </section>
+
+  <h2>Data model</h2>
+  <section class="card">
+    <p>New <code>Models/Notation.swift</code>. Reuses <code>Swara</code> (pitch class + komal/tivra), <code>Raga.degrees</code> (palette), and <code>MusicState.frequency(forOffset:)</code> (sound + playback). Stores a semitone <b>offset</b> as the source of truth — never Western names — per the app's existing rule.</p>
+<pre><span class="c">// One sounded swara: a semitone offset from madhya Sa, decomposed on demand.</span>
+<span class="k">struct</span> NotatedSwara: Hashable {
+    <span class="k">var</span> offset: Int                 <span class="c">// same convention as everywhere</span>
+    <span class="k">var</span> swara: Swara { Swara(offset: offset) }
+    <span class="k">var</span> octave: Int { Int(floor(Double(offset) / 12.0)) }  <span class="c">// 0=madhya, -1 mandra, +1 taar</span>
+    <span class="k">var</span> ornament: Ornament? = nil   <span class="c">// v2; reserved so v1 grid is forward-compatible</span>
+}
+<span class="k">enum</span> Token: Hashable {
+    <span class="k">case</span> swaras([NotatedSwara])   <span class="c">// 1 = plain · >1 = drawn grouping tie</span>
+    <span class="k">case</span> hold                     <span class="c">// sustain "–"</span>
+    <span class="k">case</span> rest                     <span class="c">// silence "–"  (SAME glyph, different meaning)</span>
+}
+<span class="k">struct</span> Matra: Identifiable { <span class="k">let</span> id = UUID(); <span class="k">var</span> token: Token }
+<span class="k">struct</span> Taal: Identifiable {
+    <span class="k">let</span> name: String, matras: Int, vibhags: [Int]
+    <span class="k">let</span> sam: Int, tali: [Int], khali: [Int], theka: [String]
+}
+<span class="k">struct</span> Section { <span class="k">var</span> kind: Kind; <span class="k">var</span> matras: [Matra]; <span class="k">enum</span> Kind { <span class="k">case</span> sthayi, antara } }
+<span class="k">struct</span> Composition { <span class="k">var</span> title: String; <span class="k">var</span> ragaName: String
+    <span class="k">var</span> taal: Taal; <span class="k">var</span> sections: [Section]; <span class="k">var</span> tempoBPM: Double }</pre>
+  </section>
+
+  <h2>UI &amp; architecture</h2>
+  <section class="card">
+    <div class="two">
+      <div>
+        <h3>New files</h3>
+        <ul class="clean">
+          <li><code>Models/Notation.swift</code> — the model above</li>
+          <li><code>Features/Notation/NotationController.swift</code> — engine (mirrors AlankarEngine)</li>
+          <li><code>Features/Notation/NotationView.swift</code> — the screen</li>
+          <li><code>Features/Notation/SwaraGlyph.swift</code> — drawn Bhatkhande glyph + arc overlay</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reused, not rebuilt</h3>
+        <ul class="clean">
+          <li>In-raga offset building (Swarmandal)</li>
+          <li><code>host.pluck(...)</code> for sound</li>
+          <li>Playback + active-step highlight (Alankar)</li>
+          <li><code>Card</code>, <code>calmChip</code>, <code>BreathingPlayButton</code>, Theme</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:14px">Wire one <code>@StateObject NotationController</code> into <code>SitarTanpuraApp</code> and add a 5th tab to <code>RootView</code> (<code>music.quarternote.3</code>). <b>Tab-bar note:</b> 5 tabs fit, but "Swarmandal" + "Notation" labels get tight on iPhone SE — acceptable for v1; pairing Notation with Swarmandal under a segmented control is the fallback.</p>
+  </section>
+
+  <h2>Phasing</h2>
+  <section class="card">
+    <div class="two">
+      <div>
+        <h3>v1 <span class="pill v1">must-have</span></h3>
+        <ul class="clean">
+          <li>Single-letter Bhatkhande glyphs — komal, tivra, octave dots (drawn)</li>
+          <li>In-raga palette, octave shift, tap-to-hear + append</li>
+          <li>One sthāyī across a chosen taal: vibhāg bars + X/0/tāli row</li>
+          <li>Hold, rest, multi-note grouping tie</li>
+          <li>Edit: backspace, clear, group-toggle</li>
+          <li>Playback with tempo + highlight; 6-taal catalogue</li>
+        </ul>
+      </div>
+      <div>
+        <h3>v2 <span class="pill v2">later</span></h3>
+        <ul class="clean">
+          <li>Antara section + switching</li>
+          <li>Lyrics (sāhitya) row aligned under swaras</li>
+          <li>Ornaments: kan-swar (superscript), meend (arc above)</li>
+          <li>Save / load multiple compositions (Codable)</li>
+          <li>Export / share to image or PDF</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:8px"><span class="pill risk">top risk</span> Stacked diacritics (solved by drawn glyphs) and spanning arcs over a wrapping grid — both want a quick rendering spike before the full UI.</p>
+  </section>
+
+  <h2>Open questions</h2>
+  <section class="card">
+    <ol class="q">
+      <li>Markers <b>above</b> the line (modern, readable) or <b>below</b> (canonical Bhatkhande)? <span class="recommend">→ above</span></li>
+      <li>True single-letter Bhatkhande in the written grid, two-letter <code>Sa/Re/ga</code> on the palette buttons? <span class="recommend">→ yes, split</span></li>
+      <li>Multi-note entry: a "group next taps" toggle, an explicit divider, or auto-group by tap speed? <span class="recommend">→ toggle</span></li>
+      <li>Grid flow: wrap each āvartan to its own row, or one long horizontal-scroll line? <span class="recommend">→ wrap</span></li>
+      <li>Ship as a 5th tab, or pair with Swarmandal? <span class="recommend">→ 5th tab</span></li>
+      <li>All 6 taals at launch, or Teentaal-only to de-risk the grid? <span class="recommend">→ all (same code)</span></li>
+      <li>Lyrics in v1 or v2? <span class="recommend">→ v2</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    Generated from the Notation scoping research · rendered in your app's palette ·
+    every glyph &amp; sound here is the proposed v1 behaviour, live.
+  </footer>
+</div>
+
+<script>
+/* ---------------- audio: just-intonation plucked tone ---------------- */
+const SA = 138.59; // C#3
+const JUST = [0,111.731,203.910,315.641,386.314,498.045,590.224,701.955,813.686,884.359,1017.596,1088.269];
+let ac=null, out=null;
+function audio(){
+  if(ac) return;
+  ac = new (window.AudioContext||window.webkitAudioContext)();
+  out = ac.createDynamicsCompressor(); out.threshold.value=-14; out.ratio.value=4; out.connect(ac.destination);
+}
+function freqOf(offset){
+  const pc=((offset%12)+12)%12, oct=Math.floor(offset/12);
+  return SA*Math.pow(2,(oct*1200+JUST[pc])/1200);
+}
+function pluck(offset, when=0, amp=0.9){
+  audio(); if(ac.state==='suspended') ac.resume();
+  const f=freqOf(offset), t0=ac.currentTime+when;
+  const g=ac.createGain(); g.connect(out);
+  g.gain.setValueAtTime(.0001,t0);
+  g.gain.exponentialRampToValueAtTime(amp*.5,t0+.006);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+2.4);
+  const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=4200; lp.connect(g);
+  const parts=[[1,1],[2,.5],[3,.3],[4,.17],[5,.1],[6,.06]];
+  parts.forEach(([m,pg],i)=>{
+    const o=ac.createOscillator(); o.type='sine'; o.frequency.value=f*m*(1+.0009*i);
+    const gg=ac.createGain(); gg.gain.setValueAtTime(pg,t0);
+    gg.gain.exponentialRampToValueAtTime(.0001,t0+2.4/(1+.7*i));
+    o.connect(gg); gg.connect(lp); o.start(t0); o.stop(t0+2.5);
+  });
+}
+
+/* ---------------- bhatkhande glyph rendering ---------------- */
+const PC=[{l:'S',t:'s'},{l:'R',t:'k'},{l:'R',t:'s'},{l:'G',t:'k'},{l:'G',t:'s'},
+          {l:'M',t:'s'},{l:'M',t:'v'},{l:'P',t:'s'},{l:'D',t:'k'},{l:'D',t:'s'},
+          {l:'N',t:'k'},{l:'N',t:'s'}];
+function dots(n,pos,push){
+  const cls='dot '+pos+(push?' push':'');
+  return n===1?`<span class="${cls} c"></span>`:`<span class="${cls} l"></span><span class="${cls} r"></span>`;
+}
+function glyph(offset){
+  const pc=((offset%12)+12)%12, oct=Math.floor(offset/12), info=PC[pc];
+  let m='';
+  if(info.t==='v') m+='<span class="m-tivra"></span>';
+  if(info.t==='k') m+='<span class="m-komal"></span>';
+  if(oct>0) m+=dots(Math.min(oct,2),'above',info.t==='v');
+  else if(oct<0) m+=dots(Math.min(-oct,2),'below',info.t==='k');
+  return `<span class="glyph">${info.l}${m}</span>`;
+}
+
+/* ---------------- header saptak ---------------- */
+(function(){
+  const row=[0,2,4,5,7,9,11,12];
+  document.getElementById('saptak').innerHTML=row.map(o=>`<span class="glyph" data-o="${o}">${glyph(o).replace(/^<span class="glyph">|<\/span>$/g,'')}</span>`).join('');
+  document.querySelectorAll('#saptak .glyph').forEach(el=>{
+    el.onclick=()=>{pluck(+el.dataset.o); el.classList.add('ring'); setTimeout(()=>el.classList.remove('ring'),320); hideNote();};
+  });
+})();
+
+/* ---------------- ragas & palette ---------------- */
+const RAGAS={Yaman:[0,2,4,6,7,9,11], Bhairav:[0,1,4,5,7,8,11], Bhairavi:[0,1,3,5,7,8,10]};
+let curRaga='Yaman', octShift=0;
+const ragaSeg=document.getElementById('ragaSeg'), octSeg=document.getElementById('octSeg');
+ragaSeg.innerHTML=Object.keys(RAGAS).map(r=>`<button data-r="${r}" class="${r==='Yaman'?'on':''}">${r}</button>`).join('');
+octSeg.innerHTML=[['-1','mandra'],['0','madhya'],['1','taar']].map(([v,n])=>`<button data-oct="${v}" class="${v==='0'?'on':''}">${n}</button>`).join('');
+function segPick(seg,attr,fn){seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b.getAttribute(attr));});}
+segPick(ragaSeg,'data-r',r=>{curRaga=r;buildPalette();});
+segPick(octSeg,'data-oct',o=>{octShift=+o;buildPalette();});
+function buildPalette(){
+  const deg=RAGAS[curRaga], base=octShift*12;
+  let offs=deg.map(d=>d+base); offs.push(12+base); // add upper Sa
+  document.getElementById('palette').innerHTML=offs.map(o=>{
+    const pc=((o%12)+12)%12, isSa=pc===0;
+    return `<button class="key ${isSa?'sa':''}" data-o="${o}"><span>${glyph(o).replace(/^<span class="glyph">|<\/span>$/g,'')}</span></button>`;
+  }).join('');
+  document.querySelectorAll('#palette .key').forEach(el=>{
+    el.onclick=()=>{pluck(+el.dataset.o);flash(el);hideNote();};
+  });
+}
+function flash(el){el.classList.add('lit');setTimeout(()=>el.classList.remove('lit'),200);}
+buildPalette();
+
+/* scale play */
+document.getElementById('scalePlay').onclick=function(){
+  const deg=RAGAS[curRaga], asc=deg.concat([12]), seq=asc.concat(asc.slice(0,-1).reverse());
+  const dt=.34; seq.forEach((o,i)=>pluck(o+octShift*12,i*dt,.8));
+  pulse(this,seq.length*dt);
+};
+
+/* ---------------- bandish in teentaal (Yaman) ---------------- */
+// token: {s:[offsets]} | 'hold' | 'rest'
+const BANDISH=[
+  {s:[-1]},{s:[2]},{s:[4]},{s:[6]},      // N. R G M'
+  {s:[7]},'hold',{s:[9,11]},{s:[12]},    // P  –  (DN) S'
+  'hold',{s:[11]},{s:[9]},{s:[7]},       // –  N D P
+  {s:[6]},{s:[4]},{s:[2]},{s:[0]}        // M' G R S
+];
+const TEEN={vibhags:[4,4,4,4], markers:{1:'X',5:'2',9:'0',13:'3'}, khali:[9]};
+function buildTaal(){
+  const bounds=[]; let acc=0; TEEN.vibhags.forEach(v=>{acc+=v;bounds.push(acc);});
+  const mk=document.createElement('div'); mk.className='taal-row';
+  const bt=document.createElement('div'); bt.className='taal-row';
+  BANDISH.forEach((tok,i)=>{
+    const n=i+1, vib=bounds.includes(n), last=n===16;
+    const mcell=document.createElement('div'); mcell.className='cell'+(vib?' vibhag':'')+(last?' last':'');
+    const m=TEEN.markers[n]||''; mcell.innerHTML=`<div class="marker ${TEEN.khali.includes(n)?'khali':''}">${m}</div>`;
+    mk.appendChild(mcell);
+    const bcell=document.createElement('div'); bcell.className='cell'+(vib?' vibhag':'')+(last?' last':'');
+    let inner;
+    if(tok==='hold'||tok==='rest') inner=`<span class="dash">–</span>`;
+    else if(tok.s.length>1) inner=`<span class="grp">${tok.s.map(o=>glyph(o)).join('')}</span>`;
+    else inner=glyph(tok.s[0]);
+    bcell.innerHTML=`<div class="beat" data-i="${i}">${inner}</div>`;
+    bt.appendChild(bcell);
+  });
+  const g=document.getElementById('taalGrid'); g.innerHTML=''; g.appendChild(mk); g.appendChild(bt);
+}
+buildTaal();
+document.getElementById('bandishPlay').onclick=function(){
+  const dt=.42; let t=0; const beats=document.querySelectorAll('#taalGrid .beat');
+  BANDISH.forEach((tok,i)=>{
+    const at=t;
+    if(tok!=='hold'&&tok!=='rest'){ tok.s.forEach((o,j)=>pluck(o,at+j*.07,.85)); }
+    setTimeout(()=>{beats.forEach(b=>b.classList.remove('on'));beats[i].classList.add('on');},at*1000);
+    t+=dt;
+  });
+  setTimeout(()=>beats.forEach(b=>b.classList.remove('on')),t*1000+400);
+  pulse(this,t); hideNote();
+};
+
+/* ---------------- marks cheat-sheet ---------------- */
+const MARKS=[
+  {o:3,name:'Komal',desc:'flat — drawn underline (re ga dha ni)'},
+  {o:6,name:'Tivra Ma',desc:'sharp — line above (Ma only)'},
+  {o:0-12,name:'Mandra',desc:'lower octave — dot below'},
+  {o:0+12,name:'Taar',desc:'upper octave — dot above'},
+  {o:1-12,name:'Komal + mandra',desc:'two marks below, kept clear'},
+  {o:11,name:'Shuddh Ni',desc:'natural — bare letter'},
+];
+document.getElementById('marksGrid').innerHTML=MARKS.map(m=>
+  `<div class="mark"><div class="demo" data-o="${m.o}">${glyph(m.o)}</div><div class="name">${m.name}</div><div class="desc">${m.desc}</div></div>`).join('');
+document.querySelectorAll('#marksGrid .demo').forEach(el=>el.onclick=()=>{pluck(+el.dataset.o);hideNote();});
+
+/* ---------------- taal table ---------------- */
+const TAALS=[
+  ['Teentaal',16,'4+4+4+4','X 2 0 3','Dha Dhin Dhin Dha · Dha Dhin Dhin Dha · Dha Tin Tin Ta · Ta Dhin Dhin Dha'],
+  ['Jhaptaal',10,'2+3+2+3','X 2 0 3','Dhi Na · Dhi Dhi Na · Tin Na · Dhi Dhi Na'],
+  ['Ektaal',12,'2+2+2+2+2+2','X 0 2 0 3 4','Dhin Dhin · Dhage Tirakita · Tu Na · Kat Ta · Dhage Tirakita · Dhin Na'],
+  ['Dadra',6,'3+3','X 0','Dha Dhin Na · Dha Tin Na'],
+  ['Keherwa',8,'4+4','X 0','Dha Ge Na Ti · Na Ka Dhi Na'],
+  ['Rupak',7,'3+2+2','0 2 3','Tin Tin Na · Dhin Na · Dhin Na'],
+];
+document.querySelector('#taalTable tbody').innerHTML=TAALS.map(t=>
+  `<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td class="theka">${t[4]}</td></tr>`).join('');
+
+/* ---------------- helpers ---------------- */
+function pulse(btn,dur){btn.classList.add('playing');setTimeout(()=>btn.classList.remove('playing'),dur*1000+400);}
+function hideNote(){document.getElementById('audioNote').classList.add('hide');}
+document.getElementById('audioNote').onclick=()=>{pluck(0);hideNote();};
+</script>
+</body>
+</html>

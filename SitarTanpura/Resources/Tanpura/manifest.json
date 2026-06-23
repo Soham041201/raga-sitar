@@ -1,0 +1,152 @@
+[
+ {
+  "file": "sapa_00.caf",
+  "tuning": "saPa",
+  "semitone": 0,
+  "saHz": 130.88
+ },
+ {
+  "file": "sapa_01.caf",
+  "tuning": "saPa",
+  "semitone": 1,
+  "saHz": 138.77
+ },
+ {
+  "file": "sapa_02.caf",
+  "tuning": "saPa",
+  "semitone": 2,
+  "saHz": 146.92
+ },
+ {
+  "file": "sapa_03.caf",
+  "tuning": "saPa",
+  "semitone": 3,
+  "saHz": 155.74
+ },
+ {
+  "file": "sapa_04.caf",
+  "tuning": "saPa",
+  "semitone": 4,
+  "saHz": 164.92
+ },
+ {
+  "file": "sapa_05.caf",
+  "tuning": "saPa",
+  "semitone": 5,
+  "saHz": 174.8
+ },
+ {
+  "file": "sapa_06.caf",
+  "tuning": "saPa",
+  "semitone": 6,
+  "saHz": 185.08
+ },
+ {
+  "file": "sapa_07.caf",
+  "tuning": "saPa",
+  "semitone": 7,
+  "saHz": 196.09
+ },
+ {
+  "file": "sapa_08.caf",
+  "tuning": "saPa",
+  "semitone": 8,
+  "saHz": 207.65,
+  "corrected": true
+ },
+ {
+  "file": "sapa_09.caf",
+  "tuning": "saPa",
+  "semitone": 9,
+  "saHz": 220.11
+ },
+ {
+  "file": "sapa_10.caf",
+  "tuning": "saPa",
+  "semitone": 10,
+  "saHz": 233.2
+ },
+ {
+  "file": "sapa_11.caf",
+  "tuning": "saPa",
+  "semitone": 11,
+  "saHz": 246.94,
+  "corrected": true
+ },
+ {
+  "file": "sama_00.caf",
+  "tuning": "saMa",
+  "semitone": 0,
+  "saHz": 131.17
+ },
+ {
+  "file": "sama_01.caf",
+  "tuning": "saMa",
+  "semitone": 1,
+  "saHz": 138.95
+ },
+ {
+  "file": "sama_02.caf",
+  "tuning": "saMa",
+  "semitone": 2,
+  "saHz": 147.14
+ },
+ {
+  "file": "sama_03.caf",
+  "tuning": "saMa",
+  "semitone": 3,
+  "saHz": 155.56,
+  "corrected": true
+ },
+ {
+  "file": "sama_04.caf",
+  "tuning": "saMa",
+  "semitone": 4,
+  "saHz": 164.81,
+  "corrected": true
+ },
+ {
+  "file": "sama_05.caf",
+  "tuning": "saMa",
+  "semitone": 5,
+  "saHz": 174.61,
+  "corrected": true
+ },
+ {
+  "file": "sama_06.caf",
+  "tuning": "saMa",
+  "semitone": 6,
+  "saHz": 185.44
+ },
+ {
+  "file": "sama_07.caf",
+  "tuning": "saMa",
+  "semitone": 7,
+  "saHz": 196.38
+ },
+ {
+  "file": "sama_08.caf",
+  "tuning": "saMa",
+  "semitone": 8,
+  "saHz": 207.65,
+  "corrected": true
+ },
+ {
+  "file": "sama_09.caf",
+  "tuning": "saMa",
+  "semitone": 9,
+  "saHz": 220.44
+ },
+ {
+  "file": "sama_10.caf",
+  "tuning": "saMa",
+  "semitone": 10,
+  "saHz": 233.69
+ },
+ {
+  "file": "sama_11.caf",
+  "tuning": "saMa",
+  "semitone": 11,
+  "saHz": 247.02
+ }
+]

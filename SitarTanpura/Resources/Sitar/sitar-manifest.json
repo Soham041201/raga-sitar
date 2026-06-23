@@ -1,0 +1,54 @@
+[
+  {
+    "file": "sitar_Gs3.caf",
+    "baseHz": 209.9
+  },
+  {
+    "file": "sitar_C4.caf",
+    "baseHz": 263.1
+  },
+  {
+    "file": "sitar_Cs4.caf",
+    "baseHz": 279.3
+  },
+  {
+    "file": "sitar_Ds4.caf",
+    "baseHz": 314.3
+  },
+  {
+    "file": "sitar_F4.caf",
+    "baseHz": 351.3
+  },
+  {
+    "file": "sitar_Fs4.caf",
+    "baseHz": 373.5
+  },
+  {
+    "file": "sitar_Gs4.caf",
+    "baseHz": 421.9
+  },
+  {
+    "file": "sitar_As4.caf",
+    "baseHz": 466.3
+  },
+  {
+    "file": "sitar_C5.caf",
+    "baseHz": 530.9
+  },
+  {
+    "file": "sitar_Cs5.caf",
+    "baseHz": 559.2
+  },
+  {
+    "file": "sitar_Ds5.caf",
+    "baseHz": 633.9
+  },
+  {
+    "file": "sitar_F5.caf",
+    "baseHz": 702.5
+  },
+  {
+    "file": "sitar_Fs5.caf",
+    "baseHz": 746.9
+  }
+]

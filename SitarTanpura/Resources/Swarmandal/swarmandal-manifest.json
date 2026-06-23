@@ -1,0 +1,62 @@
+[
+  {
+    "file": "swar_Cs2.caf",
+    "baseHz": 69.296
+  },
+  {
+    "file": "swar_Ds2.caf",
+    "baseHz": 77.782
+  },
+  {
+    "file": "swar_Fs2.caf",
+    "baseHz": 92.499
+  },
+  {
+    "file": "swar_Gs2.caf",
+    "baseHz": 103.826
+  },
+  {
+    "file": "swar_B2.caf",
+    "baseHz": 123.471
+  },
+  {
+    "file": "swar_Cs3.caf",
+    "baseHz": 138.591
+  },
+  {
+    "file": "swar_Ds3.caf",
+    "baseHz": 155.563
+  },
+  {
+    "file": "swar_Fs3.caf",
+    "baseHz": 184.997
+  },
+  {
+    "file": "swar_Gs3.caf",
+    "baseHz": 207.652
+  },
+  {
+    "file": "swar_B3.caf",
+    "baseHz": 246.942
+  },
+  {
+    "file": "swar_Cs4.caf",
+    "baseHz": 277.183
+  },
+  {
+    "file": "swar_Ds4.caf",
+    "baseHz": 311.127
+  },
+  {
+    "file": "swar_Fs4.caf",
+    "baseHz": 369.994
+  },
+  {
+    "file": "swar_Gs4.caf",
+    "baseHz": 415.305
+  },
+  {
+    "file": "swar_B4.caf",
+    "baseHz": 493.883
+  }
+]
