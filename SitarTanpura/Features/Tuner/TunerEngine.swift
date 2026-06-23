@@ -84,6 +84,16 @@ final class TunerEngine: ObservableObject {
         self.music = music
         self.host = host
 
+        // Restore last gharana + tarab count (observers don't fire during init).
+        let d = UserDefaults.standard
+        if let g = d.string(forKey: "tuner.gharana").flatMap(Gharana.init(rawValue:)) { gharana = g }
+        tarabCount = (d.object(forKey: "tuner.tarab") as? Int) ?? gharana.defaultTarabCount
+
+        $gharana.dropFirst().sink { UserDefaults.standard.set($0.rawValue, forKey: "tuner.gharana") }
+            .store(in: &cancellables)
+        $tarabCount.dropFirst().sink { UserDefaults.standard.set($0, forKey: "tuner.tarab") }
+            .store(in: &cancellables)
+
         // The string layout depends on raga + gharana (gharana via its own didSet); Sa and
         // tuning-mode are applied live in handlePitch, so don't rebuild on those.
         music.$selectedRaga

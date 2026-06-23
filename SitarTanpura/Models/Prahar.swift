@@ -175,6 +175,8 @@ enum Prahar: Int, CaseIterable, Identifiable, Equatable {
 /// The app observes this and re-skins itself when `current` changes.
 final class PraharClock: ObservableObject {
     @Published private(set) var current: Prahar = .current()
+    /// True when `current` tracks the real clock; false while the user is previewing.
+    @Published private(set) var isLive = true
     private var timer: Timer?
 
     init() {
@@ -184,9 +186,27 @@ final class PraharClock: ObservableObject {
         }
     }
 
-    /// Manual override for previewing a prahar (tap-through in the header).
-    func preview(_ prahar: Prahar) { current = prahar }
+    /// Manual override for previewing a prahar (tap-through in the header). Pauses live tracking.
+    func preview(_ prahar: Prahar) {
+        current = prahar
+        isLive = (prahar == Prahar.current())
+    }
+
+    /// Return to the real time-of-day.
+    func goLive() {
+        isLive = true
+        current = Prahar.current()
+    }
+
+    /// Advance to the next prahar for preview (wraps around).
+    func previewNext() {
+        let all = Prahar.allCases
+        let idx = all.firstIndex(of: current) ?? 0
+        preview(all[(idx + 1) % all.count])
+    }
+
     func refresh() {
+        guard isLive else { return }   // don't clobber a manual preview
         let now = Prahar.current()
         if now != current { current = now }
     }

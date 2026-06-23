@@ -61,6 +61,31 @@ final class TanpuraEngine: ObservableObject {
         self.music = music
         self.host = host
 
+        // Restore last tanpura settings (observers don't fire during init).
+        let d = UserDefaults.standard
+        if let m = d.string(forKey: "tanpura.mode").flatMap(TanpuraMode.init(rawValue:)) { mode = m }
+        if d.object(forKey: "tanpura.tempo") != nil { tempo = d.double(forKey: "tanpura.tempo") }
+        if d.object(forKey: "tanpura.auto") != nil { autoDrone = d.bool(forKey: "tanpura.auto") }
+        acousticDrone = d.bool(forKey: "tanpura.acousticMa") ? .saMa : .saPa
+        if let t = d.string(forKey: "tanpura.timbre").flatMap(TanpuraTimbre.init(rawValue:)) { timbre = t }
+        if d.object(forKey: "tanpura.brightness") != nil { brightness = d.double(forKey: "tanpura.brightness") }
+        if let dn = d.string(forKey: "tanpura.drone").flatMap(DroneNote.init(rawValue:)) { config.droneNote = dn }
+        if let sd = d.string(forKey: "tanpura.secondary").flatMap(DroneNote.init(rawValue:)) { config.secondaryDrone = sd }
+        if d.object(forKey: "tanpura.strings") != nil { config.stringCount = d.integer(forKey: "tanpura.strings") }
+
+        $mode.dropFirst().sink { UserDefaults.standard.set($0.rawValue, forKey: "tanpura.mode") }.store(in: &cancellables)
+        $tempo.dropFirst().sink { UserDefaults.standard.set($0, forKey: "tanpura.tempo") }.store(in: &cancellables)
+        $autoDrone.dropFirst().sink { UserDefaults.standard.set($0, forKey: "tanpura.auto") }.store(in: &cancellables)
+        $acousticDrone.dropFirst().sink { UserDefaults.standard.set($0 == .saMa, forKey: "tanpura.acousticMa") }.store(in: &cancellables)
+        $timbre.dropFirst().sink { UserDefaults.standard.set($0.rawValue, forKey: "tanpura.timbre") }.store(in: &cancellables)
+        $brightness.dropFirst().sink { UserDefaults.standard.set($0, forKey: "tanpura.brightness") }.store(in: &cancellables)
+        $config.dropFirst().sink { c in
+            let u = UserDefaults.standard
+            u.set(c.droneNote.rawValue, forKey: "tanpura.drone")
+            u.set(c.secondaryDrone.rawValue, forKey: "tanpura.secondary")
+            u.set(c.stringCount, forKey: "tanpura.strings")
+        }.store(in: &cancellables)
+
         // Raga change → refresh the drone suggestion (downstream didSet / $config sinks
         // push the actual retune to whichever engine is playing).
         music.$selectedRaga
