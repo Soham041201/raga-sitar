@@ -23,15 +23,39 @@ final class MusicState: ObservableObject {
     @Published var selectedRaga: Raga
     @Published var tuningMode: TuningMode
 
+    private var cancellables = Set<AnyCancellable>()
+    private enum K {
+        static let chromatic = "music.sa.chromatic", octave = "music.sa.octave"
+        static let fine = "music.sa.fineCents", raga = "music.raga", mode = "music.tuningMode"
+    }
+
     init() {
-        // Default: sitar Sa = C#3 (Ravi Shankar convention).
-        let chromatic = 1, octave = 3
+        // Restore the player's last session, falling back to sitar Sa = C#3 (Ravi Shankar).
+        let d = UserDefaults.standard
+        let chromatic = ((( d.object(forKey: K.chromatic) as? Int ?? 1) % 12) + 12) % 12
+        let octave = min(max(d.object(forKey: K.octave) as? Int ?? 3, 1), 5)
+        let fine = min(max(d.object(forKey: K.fine) as? Double ?? 0, -50), 50)
+        let base = Tuning.equalTemperedFrequency(chromatic: chromatic, octave: octave)
         self.saChromatic = chromatic
         self.saOctave = octave
-        self.saFineCents = 0
-        self.saFrequency = Tuning.equalTemperedFrequency(chromatic: chromatic, octave: octave)
-        self.selectedRaga = RagaCatalog.defaultRaga
-        self.tuningMode = .justIntonation
+        self.saFineCents = fine
+        self.saFrequency = base * pow(2.0, fine / 1200.0)
+        self.selectedRaga = RagaCatalog.raga(named: d.string(forKey: K.raga) ?? "") ?? RagaCatalog.defaultRaga
+        self.tuningMode = TuningMode(rawValue: d.string(forKey: K.mode) ?? "") ?? .justIntonation
+
+        // Persist on any change (drop each publisher's initial current-value emission).
+        $saFrequency.dropFirst().sink { [weak self] _ in self?.persist() }.store(in: &cancellables)
+        $selectedRaga.dropFirst().sink { [weak self] _ in self?.persist() }.store(in: &cancellables)
+        $tuningMode.dropFirst().sink { [weak self] _ in self?.persist() }.store(in: &cancellables)
+    }
+
+    private func persist() {
+        let d = UserDefaults.standard
+        d.set(saChromatic, forKey: K.chromatic)
+        d.set(saOctave, forKey: K.octave)
+        d.set(saFineCents, forKey: K.fine)
+        d.set(selectedRaga.name, forKey: K.raga)
+        d.set(tuningMode.rawValue, forKey: K.mode)
     }
 
     /// Display name of Sa, e.g. "C#3" or "C#3 +6¢".

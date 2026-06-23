@@ -20,16 +20,14 @@ struct RootView: View {
             TabView(selection: $selectedTab) {
                 TanpuraView()
                     .tabItem { Label("Tanpura", systemImage: "waveform") }.tag(0)
-                // Swarmandal is hidden for now — re-enable by uncommenting (tag 4 keeps the
-                // others' tags stable) and adding it back to the tab bar.
-                // SwarmandalView()
-                //     .tabItem { Label("Swarmandal", systemImage: "pianokeys") }.tag(4)
                 AlankarView()
                     .tabItem { Label("Riyaz", systemImage: "music.note.list") }.tag(1)
                 NotationView()
                     .tabItem { Label("Notation", systemImage: "music.quarternote.3") }.tag(2)
                 TunerView()
                     .tabItem { Label("Tuner", systemImage: "tuningfork") }.tag(3)
+                SwarmandalView()
+                    .tabItem { Label("Swarmandal", systemImage: "pianokeys") }.tag(4)
             }
             .id(prahar.current)   // rebuild the tree so every screen re-reads the new palette
             .onChange(of: selectedTab) { newTab in
@@ -61,25 +59,38 @@ struct RootView: View {
     /// The time-of-day greeting — the prahar made visible (ragya's "Good Afternoon" idea).
     /// Tap to preview the other prahars and watch the whole app change colour.
     private var praharStrip: some View {
-        Button {
-            let all = Prahar.allCases
-            let next = all[(all.firstIndex(of: prahar.current)! + 1) % all.count]
-            withAnimation { prahar.preview(next) }
-        } label: {
-            HStack(alignment: .center, spacing: Spacing.s) {
-                Image(systemName: praharIcon)
-                    .font(.system(size: 18, weight: .light))
-                    .foregroundColor(Theme.accent)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(prahar.current.greeting)
-                        .font(AppFont.title).foregroundColor(Theme.textPrimary)
-                    Text("\(prahar.current.devanagari) · \(prahar.current.english) · \(prahar.current.signatureRaga)")
-                        .font(AppFont.caption).foregroundColor(Theme.textSecondary)
+        HStack(alignment: .center, spacing: Spacing.s) {
+            Button {
+                withAnimation { prahar.previewNext() }
+            } label: {
+                HStack(alignment: .center, spacing: Spacing.s) {
+                    Image(systemName: praharIcon)
+                        .font(.system(size: 18, weight: .light))
+                        .foregroundColor(Theme.accent)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(prahar.current.greeting)
+                            .font(AppFont.title).foregroundColor(Theme.textPrimary)
+                        Text("\(prahar.current.devanagari) · \(prahar.current.english) · \(prahar.current.signatureRaga)")
+                            .font(AppFont.caption).foregroundColor(Theme.textSecondary)
+                    }
                 }
-                Spacer()
+            }
+            .buttonStyle(.plain)
+            Spacer()
+            if !prahar.isLive {
+                Button { withAnimation { prahar.goLive() } } label: {
+                    Label("Now", systemImage: "location.fill")
+                        .font(AppFont.caption.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Theme.accent.opacity(0.18))
+                        .foregroundColor(Theme.accent)
+                        .clipShape(Capsule())
+                        .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.4), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .scale))
             }
         }
-        .buttonStyle(.plain)
     }
 
     private var praharIcon: String {

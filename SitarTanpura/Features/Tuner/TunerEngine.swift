@@ -7,8 +7,9 @@ import UIKit
 /// Live reading shown on the tuner needle.
 struct TunerReading {
     var frequency: Double = 0
-    var cents: Double = 0          // signed deviation from the nearest swara target
+    var cents: Double = 0          // signed deviation from the target (string target when anchored)
     var swaraLabel: String = "—"
+    var roleLabel: String = ""     // the string being tuned, e.g. "Baaj (Ma)" — empty when free
     var noteName: String = ""
     var clarity: Double = 0
     var inTune: Bool = false
@@ -32,8 +33,20 @@ struct DriftAlert: Identifiable, Equatable {
 @MainActor
 final class TunerEngine: ObservableObject {
 
-    @Published var gharana: Gharana = .maihar { didSet { rebuild(); tarabCount = gharana.defaultTarabCount } }
-    @Published var tarabCount: Int = Gharana.maihar.defaultTarabCount { didSet { rebuild() } }
+    /// Switching gharana resets the tarab count to that gharana's default. `reconfiguring`
+    /// suppresses the tarabCount didSet's rebuild so the layout rebuilds exactly once.
+    private var reconfiguring = false
+    @Published var gharana: Gharana = .maihar {
+        didSet {
+            reconfiguring = true
+            tarabCount = gharana.defaultTarabCount
+            reconfiguring = false
+            rebuild()
+        }
+    }
+    @Published var tarabCount: Int = Gharana.maihar.defaultTarabCount {
+        didSet { if !reconfiguring { rebuild() } }
+    }
 
     @Published private(set) var mainStrings: [SitarString] = []
     @Published private(set) var tarabStrings: [SitarString] = []
@@ -42,6 +55,8 @@ final class TunerEngine: ObservableObject {
     @Published private(set) var reading = TunerReading()
     /// The string the player is currently tuning (drives octave snapping + highlight).
     @Published var selectedStringID: UUID?
+    /// The string the tuner auto-detected from the mic (highlight while listening).
+    @Published private(set) var detectedStringID: UUID?
     @Published private(set) var isPlayingReference = false
 
     /// Green-zone tolerance in cents.
@@ -54,7 +69,7 @@ final class TunerEngine: ObservableObject {
     @Published var driftThreshold: Double = 15.0
     @Published var driftAlert: DriftAlert?
     private var driftStreak = 0
-    private var driftStreakPitchClass = -1
+    private var driftStreakOffset = Int.min   // octave-correct string offset, not bare pitch class
     private var lastAlarmTime: Date = .distantPast
 
     private let music: MusicState
@@ -68,6 +83,16 @@ final class TunerEngine: ObservableObject {
     init(music: MusicState, host: AudioEngineHost) {
         self.music = music
         self.host = host
+
+        // Restore last gharana + tarab count (observers don't fire during init).
+        let d = UserDefaults.standard
+        if let g = d.string(forKey: "tuner.gharana").flatMap(Gharana.init(rawValue:)) { gharana = g }
+        tarabCount = (d.object(forKey: "tuner.tarab") as? Int) ?? gharana.defaultTarabCount
+
+        $gharana.dropFirst().sink { UserDefaults.standard.set($0.rawValue, forKey: "tuner.gharana") }
+            .store(in: &cancellables)
+        $tarabCount.dropFirst().sink { UserDefaults.standard.set($0, forKey: "tuner.tarab") }
+            .store(in: &cancellables)
 
         // The string layout depends on raga + gharana (gharana via its own didSet); Sa and
         // tuning-mode are applied live in handlePitch, so don't rebuild on those.
@@ -104,6 +129,31 @@ final class TunerEngine: ObservableObject {
 
     func frequency(for string: SitarString) -> Double {
         music.frequency(forOffset: string.offset)
+    }
+
+    // MARK: - Octave-aware string matching (shared by guided tuning, auto-detect, drift)
+
+    /// Fold `freq` into the octave nearest `target`, so a string sounded an octave off
+    /// still reads against the correct target instead of being mislabelled.
+    private func octaveSnapped(_ freq: Double, toward target: Double) -> Double {
+        guard freq > 0, target > 0 else { return freq }
+        var f = freq
+        while f / target > 1.5 { f /= 2 }
+        while target / f > 1.5 { f *= 2 }
+        return f
+    }
+
+    /// The enabled string whose target is closest to `freq` in octave-folded cents.
+    func nearestString(to freq: Double, among strings: [SitarString]) -> (string: SitarString, cents: Double)? {
+        guard freq > 0 else { return nil }
+        var best: (SitarString, Double)?
+        for s in strings {
+            let target = frequency(for: s)
+            guard target > 0 else { continue }
+            let c = Tuning.centsDeviation(freq: octaveSnapped(freq, toward: target), target: target)
+            if best == nil || abs(c) < abs(best!.1) { best = (s, c) }
+        }
+        return best
     }
 
     // MARK: - Reference tone ("tap to hear the target")
@@ -146,7 +196,9 @@ final class TunerEngine: ObservableObject {
     /// Toggle the passive drift alarm.
     func toggleWatch(onResult: ((Bool) -> Void)? = nil) {
         watchEnabled.toggle()
-        if !watchEnabled {
+        if watchEnabled {
+            stopReference()   // don't let the reference tone bleed into the mic and self-trigger
+        } else {
             driftAlert = nil
             driftStreak = 0
         }
@@ -171,6 +223,7 @@ final class TunerEngine: ObservableObject {
             isListening = false
             freqHistory.removeAll()
             reading = TunerReading()
+            detectedStringID = nil
             driftStreak = 0
             host.stopTuning()
             onResult?(true)
@@ -188,6 +241,7 @@ final class TunerEngine: ObservableObject {
             isListening = false
             freqHistory.removeAll()
             reading = TunerReading()
+            detectedStringID = nil
             host.stopTuning()
         }
         stopReference()
@@ -208,12 +262,18 @@ final class TunerEngine: ObservableObject {
     private func handlePitch(freq rawFreq: Double, clarity: Double) {
         guard isListening, rawFreq > 0 else { return }
 
-        // Octave-snap toward the selected string's target to defeat octave errors
-        // (only when a specific string is being tuned).
+        // Anchor = the string we're tuning. When guided with an explicit pick, lock to it;
+        // otherwise auto-detect the nearest enabled string (octave-aware) so Tune Watch and
+        // free listening label and snap correctly without a manual tap.
+        let locked = guidedListening ? string(for: selectedStringID) : nil
+        let anchor = locked ?? nearestString(to: rawFreq, among: allStrings)?.string
+        detectedStringID = anchor?.id
+
+        // Octave-snap toward the anchor target to defeat octave errors on low/high strings.
         var freq = rawFreq
-        if guidedListening, let target = string(for: selectedStringID).map({ frequency(for: $0) }), target > 0 {
-            while freq / target > 1.5 { freq /= 2 }
-            while target / freq > 1.5 { freq *= 2 }
+        if let anchor {
+            let target = frequency(for: anchor)
+            if target > 0 { freq = octaveSnapped(freq, toward: target) }
         }
 
         // Median-of-N smoothing.
@@ -221,43 +281,52 @@ final class TunerEngine: ObservableObject {
         if freqHistory.count > historyLength { freqHistory.removeFirst() }
         let smoothed = freqHistory.sorted()[freqHistory.count / 2]
 
-        let sa = music.saFrequency
-        let mode = music.tuningMode
-        let result = Tuning.nearestSwara(freq: smoothed, saHz: sa, mode: mode)
-        let swara = Swara(offset: result.pitchClass)
-
         var r = TunerReading()
         r.frequency = smoothed
-        r.cents = result.cents
-        r.swaraLabel = Saptak.decoratedSargam(forOffset: result.pitchClass + 12 * result.octave)
-        r.noteName = WesternNote.name(forSwara: swara, saChromatic: music.saChromatic)
         r.clarity = clarity
         r.hasSignal = true
-        r.inTune = abs(result.cents) <= tolerance
+
+        if let anchor {
+            // Cents directly against THIS string's target — never jumps swara, octave-correct.
+            let target = frequency(for: anchor)
+            r.cents = Tuning.centsDeviation(freq: smoothed, target: target)
+            r.swaraLabel = anchor.swaraLabel
+            r.roleLabel = anchor.roleLabel
+            let swara = Swara(offset: ((anchor.offset % 12) + 12) % 12)
+            r.noteName = WesternNote.name(forSwara: swara, saChromatic: music.saChromatic)
+        } else {
+            let result = Tuning.nearestSwara(freq: smoothed, saHz: music.saFrequency, mode: music.tuningMode)
+            r.cents = result.cents
+            r.swaraLabel = Saptak.decoratedSargam(forOffset: result.pitchClass + 12 * result.octave)
+            r.noteName = WesternNote.name(forSwara: Swara(offset: result.pitchClass), saChromatic: music.saChromatic)
+        }
+        r.inTune = abs(r.cents) <= tolerance
         reading = r
 
-        if watchEnabled { evaluateDrift(pitchClass: result.pitchClass, cents: result.cents, clarity: clarity) }
+        if watchEnabled, let anchor {
+            evaluateDrift(offset: anchor.offset, label: anchor.swaraLabel, cents: r.cents, clarity: clarity)
+        }
     }
 
-    /// Raise an alarm when the same note reads off-pitch for several stable frames.
-    private func evaluateDrift(pitchClass: Int, cents: Double, clarity: Double) {
+    /// Raise an alarm when the same string reads off-pitch for several stable frames.
+    /// Keyed on the string's octave-correct offset so adjacent octaves never merge.
+    private func evaluateDrift(offset: Int, label: String, cents: Double, clarity: Double) {
         guard clarity >= 0.7 else { return }   // only trust strong, stable readings
         if abs(cents) > driftThreshold {
-            if pitchClass == driftStreakPitchClass {
+            if offset == driftStreakOffset {
                 driftStreak += 1
             } else {
-                driftStreakPitchClass = pitchClass
+                driftStreakOffset = offset
                 driftStreak = 1
             }
             if driftStreak >= 4 && Date().timeIntervalSince(lastAlarmTime) > 4.0 {
                 lastAlarmTime = Date()
-                let label = Saptak.decoratedSargam(forOffset: pitchClass)
                 driftAlert = DriftAlert(swaraLabel: label, cents: cents)
                 fireHaptic()
             }
         } else {
             // Note is acceptable — relax the streak.
-            if pitchClass == driftStreakPitchClass { driftStreak = 0 }
+            if offset == driftStreakOffset { driftStreak = 0 }
         }
     }
 

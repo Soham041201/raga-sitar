@@ -124,11 +124,18 @@ struct TunerView: View {
 
     private func stringRow(_ string: SitarString) -> some View {
         let selected = tuner.selectedStringID == string.id
+        let live = tuner.isListening && tuner.detectedStringID == string.id
+        let highlight = selected || live
         let playing = tuner.isPlayingReference && selected
         return HStack(spacing: Spacing.s) {
+            // live "you're playing this" dot
+            Circle()
+                .fill(live ? Theme.inTune : Color.clear)
+                .frame(width: 7, height: 7)
+                .opacity(live ? 1 : 0)
             VStack(alignment: .leading, spacing: 1) {
                 Text(string.roleLabel).font(AppFont.body.weight(.medium))
-                    .foregroundColor(selected ? Theme.accentDeep : Theme.textPrimary)
+                    .foregroundColor(highlight ? Theme.accent : Theme.textPrimary)
                 Text("\(string.swaraLabel) · \(tuner.frequency(for: string), specifier: "%.1f") Hz")
                     .font(AppFont.caption.monospacedDigit()).foregroundColor(Theme.textSecondary)
             }
@@ -142,6 +149,7 @@ struct TunerView: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .onTapGesture { tuner.selectString(string) }
+        .animation(.easeInOut(duration: 0.2), value: highlight)
     }
 
     private var tarabCard: some View {

@@ -4,20 +4,22 @@ struct TanpuraView: View {
     @EnvironmentObject private var tanpura: TanpuraEngine
     @EnvironmentObject private var host: AudioEngineHost
     @EnvironmentObject private var music: MusicState
+    @EnvironmentObject private var prahar: PraharClock
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.m) {
                 hero.reveal(0)
-                modeCard.reveal(1)
+                PraharRagaCard(prahar: prahar.current).reveal(1)
+                modeCard.reveal(2)
                 if tanpura.mode == .acoustic {
-                    acousticCard.reveal(2)
+                    acousticCard.reveal(3)
                 } else {
-                    droneCard.reveal(2)
-                    voicesCard.reveal(3)
-                    toneCard.reveal(4)
+                    droneCard.reveal(3)
+                    voicesCard.reveal(4)
+                    toneCard.reveal(5)
                 }
-                volumeCard.reveal(5)
+                volumeCard.reveal(6)
             }
             .padding(Spacing.screen)
         }
@@ -54,6 +56,14 @@ struct TanpuraView: View {
                      ? "A real recorded tanpura, pitched to your Sa."
                      : "In-app synthesis — change drone note, jiva and strings.")
                     .font(AppFont.caption).foregroundColor(Theme.textSecondary)
+                if tanpura.autoDrone {
+                    HStack(spacing: 6) {
+                        Image(systemName: "wand.and.stars").font(.caption2)
+                        Text("\(music.selectedRaga.name): \(music.selectedRaga.profile.blurb)")
+                    }
+                    .font(AppFont.caption2).foregroundColor(Theme.accent)
+                    .padding(.top, 2)
+                }
             }
         }
     }
